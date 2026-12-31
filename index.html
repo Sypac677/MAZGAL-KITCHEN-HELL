@@ -456,11 +456,11 @@ function redraw(t,then){if(t.name==='špíz')t.cut=0;
   t.el.src=c.toDataURL();if(t.zone==='grill'&&pieceOf(t)){t.single=false;single(t)}if(then){then();return}t.el.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],300)})}
 function serve(){const f=things.filter(a=>a.kind==='food'&&a.zone==='plate');let s,snd='meh';
  const raw=f.flatMap(a=>[{name:a.name,coat:a.coat,cooked:cooked(a)},...a.parts]).find(a=>['kuře','ryba','brambory','špagety','vejce','fazole','rýže'].includes(a.name)&&!a.cooked||a.coat&&!a.cooked);
- const smazak=f.flatMap(a=>[a,...a.parts]),meal=f.map(dish).find(Boolean),smazakOnly=smazak.some(mash)&&smazak.some(a=>a.coat===2),bland=meal&&!mash(f.find(dish))&&['sůl','pepř'].filter(k=>!f.some(a=>a.spice.includes(k)));
+ const smazak=f.flatMap(a=>[a,...a.parts]),meal=f.map(dish).find(Boolean),spicy=f.some(a=>a.name==='rýže'&&dish(a)),smazakOnly=smazak.some(mash)&&smazak.some(a=>a.coat===2),bland=meal&&!mash(f.find(dish))&&(spicy?['sůl','pepř','chilli']:['sůl','pepř']).filter(k=>!f.some(a=>a.spice.includes(k)));
  if(!f.length)snd='where',s='Kde je jídlo?! Talíř je prázdný.';
  else if(raw)snd='yuck',s='Fuj! '+(raw.coat?'Obalovaný sýr není usmažený!':raw.name+({ryba:' je syrová!',rýže:' je syrová!',kuře:' je syrové!',vejce:' je syrové!'}[raw.name]||' jsou syrové!'));
- else if(f.some(a=>a.spice.includes('chilli')))snd='hot',s='Au, to pálí! 🔥';
- else if(bland&&bland.length)s='Skoro! Ještě tomu chybí '+bland.join(' a ')+'.';
+ else if(!spicy&&f.some(a=>a.spice.includes('chilli')))snd='hot',s='Au, to pálí! 🔥';
+ else if(bland&&bland.length)s='Skoro! Ještě tomu chybí '+bland.join(', ').replace(/, (?=[^,]*$)/,' a ')+'.';
  else if(meal)snd='yum',s=meal[0].toUpperCase()+meal.slice(1)+'! Mňam, paráda!';
  else if(smazakOnly)s='Dobrý, ale ke smažáku patří tatarka!';
  else if(f.some(a=>a.spice.includes('sůl')))snd='yum',s='Mňam, to je dobrota!';
@@ -482,8 +482,8 @@ const RECIPES=[{name:'Špíz',result:'špíz',
  ing:[['špagety','špagety'],['protlak','protlak'],['rajče|2|','rajčata na kostičky'],['sůl','sůl'],['pepř','pepř']],
  steps:['Uvař špagety v hrnci.','Dej pánev na kamna a nalij na ni protlak, ať se začne vařit.','Rajče nakrájej dvakrát – na kolečka a pak na kostičky – a přidej ho do pánve.','Osol a opepři.','Přidej do pánve uvařené špagety.','Dej na talíř a ťukni na Mazgala.']},
  {name:'Kuřecí mleté s rýží a sýrem',result:{name:'rýže',cut:0,done:['uvařené'],parts:[{name:'kuře',cut:3,piece:{src:D.pieces['kuře|3'].fried,n:16}}],tops:['sýr'],spice:[]},
- ing:[['kuře|3|','mleté kuřecí'],['rýže','rýže'],['sýr','sýr'],['sůl','sůl'],['pepř','pepř']],
- steps:['Uvař rýži v hrnci (pytel je vedle strouhanky).','Kuře nakrájej třikrát – na prsa, na kostičky a na mleté.','Dej pánev na kamna a mleté na ní osmaž.','Přidej do pánve uvařenou rýži.','Osol a opepři.','Navrch dej do pánve sýr, ať se rozpustí.','Dej na talíř a ťukni na Mazgala.']}];
+ ing:[['kuře|3|','mleté kuřecí'],['rýže','rýže'],['sýr','sýr'],['sůl','sůl'],['pepř','pepř'],['chilli','chilli']],
+ steps:['Uvař rýži v hrnci (pytel je vedle strouhanky).','Kuře nakrájej třikrát – na prsa, na kostičky a na mleté.','Dej pánev na kamna a mleté na ní osmaž.','Přidej do pánve uvařenou rýži.','Osol, opepři a přisyp chilli.','Navrch dej do pánve sýr, ať se rozpustí.','Dej na talíř a ťukni na Mazgala.']}];
 const mb=document.getElementById('mute'),showMute=()=>{mb.textContent=muted?'🔇 Zvuk vypnutý':'🔊 Zvuk zapnutý'};showMute();
 mb.onclick=()=>{muted=!muted;try{localStorage.setItem('mazgal-mute',muted?'1':'0')}catch(e){}if(bus)bus.gain.value=muted?0:1.3;showMute();sfx('done')};
 const CB=document.getElementById('cb'),cbb=document.createElement('button');
